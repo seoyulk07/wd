@@ -1,0 +1,506 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'AURA BIANCA | Premium Matchmaking</title>
+    <!-- 폰트 로드: 세리프(고급스러움), 산세리프(모던함), 손글씨(캐릭터 대사) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --white: #ffffff;
+            --black: #111111;
+            --gray-light: #f5f5f5;
+            --gray-mid: #cccccc;
+            --gray-dark: #555555;
+            --font-serif: 'Nanum Myeongjo', serif;
+            --font-sans: 'Noto Sans KR', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--black);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Header & BGM --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            border-bottom: 1px solid var(--black);
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .logo {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .bgm-btn {
+            background: transparent;
+            border: 1px solid var(--black);
+            color: var(--black);
+            padding: 0.5rem 1.2rem;
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .bgm-btn:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem 3rem;
+        }
+
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 400;
+        }
+
+        .hero p {
+            color: var(--gray-dark);
+            font-size: 0.95rem;
+            max-width: 600px;
+            margin: 0 auto;
+            word-break: keep-all;
+        }
+
+        /* --- Main Grid --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+        }
+
+        .profile-card {
+            display: flex;
+            flex-direction: column;
+            group: hover;
+        }
+
+        .img-wrapper {
+            width: 100%;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            border: 1px solid var(--gray-mid);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.6s ease, filter 0.6s ease;
+            filter: grayscale(80%);
+        }
+
+        .img-wrapper:hover img {
+            transform: scale(1.05);
+            filter: grayscale(0%);
+        }
+
+        .img-overlay-text {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .img-wrapper:hover .img-overlay-text {
+            opacity: 1;
+        }
+
+        .card-info {
+            padding: 1.5rem 0;
+            text-align: center;
+        }
+
+        .card-info h2 {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .card-info p {
+            color: var(--gray-dark);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .view-btn {
+            background: var(--black);
+            color: var(--white);
+            border: none;
+            padding: 0.7rem 2rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: var(--font-sans);
+            letter-spacing: 1px;
+        }
+
+        .view-btn:hover {
+            background: var(--gray-dark);
+        }
+
+        /* --- Profile Details Modal --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--white);
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid var(--black);
+            padding: 3rem;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--black);
+        }
+
+        .profile-header {
+            text-align: center;
+            border-bottom: 1px solid var(--gray-mid);
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-header h3 {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+        }
+
+        .profile-header span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-dark);
+            margin-top: 0.3rem;
+        }
+
+        .profile-body ul {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-body li {
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+        }
+
+        .profile-body li strong {
+            min-width: 80px;
+            display: inline-block;
+        }
+
+        .agency-note {
+            background: var(--gray-light);
+            padding: 1.2rem;
+            border-left: 3px solid var(--black);
+            font-size: 0.85rem;
+            color: var(--gray-dark);
+            margin-bottom: 2rem;
+        }
+
+        /* 캐릭터별 말투/글씨체 적용 */
+        .quote-box {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px dashed var(--gray-mid);
+            margin-top: 1rem;
+        }
+
+        .quote-1 { font-family: var(--font-serif); font-size: 1.1rem; color: #333; font-style: italic; }
+        .quote-2 { font-family: var(--font-sans); font-size: 1.0rem; font-weight: 700; color: #000; letter-spacing: -0.5px; }
+        .quote-3 { font-family: 'Nanum Pen Script', cursive; font-size: 1.6rem; color: #444; }
+
+        /* --- Image Viewer Modal --- */
+        .img-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 300;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .img-modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border: 2px solid var(--white);
+        }
+
+        .img-close-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            color: var(--white);
+            font-size: 2rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 1rem; }
+            .container { padding: 1rem; gap: 2rem; }
+            .modal-content { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">L'AURA BIANCA</div>
+        <button class="bgm-btn" id="bgmBtn" onclick="toggleBGM()">BGM : OFF</button>
+        <!-- 오디오 소스 (GitHub Raw 링크 파라미터 추가) -->
+        <audio id="bgm" src="https://github.com/seoyulk07/W/blob/a97fb0eda3682a819694b968fceef6189386dbc2/%E3%81%8A%E3%82%84%E3%81%A4%E3%82%B9%E3%82%A6%E3%82%A3%E3%83%B3%E3%82%B0%20(1).mp3?raw=true" loop></audio>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>VIP Private Matchmaking</h1>
+        <p>라오라 비앙카는 철저한 심사를 거친 최상위 VIP 회원들의 성공적인 결혼을 설계합니다. 이미 확정된 미래 앞에서도 미세하게 흔들리는, 그녀들의 감춰진 진심을 확인해보세요.</p>
+    </section>
+
+    <!-- Main Grid -->
+    <div class="container">
+        
+        <!-- Profile 1: 임지영 -->
+        <div class="profile-card">
+            <div class="img-wrapper" onclick="openImageModal('https://raw.githubusercontent.com/seoyulk07/W/refs/heads/main/임지영.1.png')">
+                <img src="https://raw.githubusercontent.com/seoyulk07/W/refs/heads/main/임지영.1.png" alt="임지영">
+                <div class="img-overlay-text">클릭하여 이미지 크게 보기</div>
+            </div>
+            <div class="card-info">
+                <h2>임지영</h2>
+                <p>Flower Designer / 39</p>
+                <button class="view-btn" onclick="openProfile(1)">VIEW PROFILE</button>
+            </div>
+        </div>
+
+        <!-- Profile 2: 표민서 -->
+        <div class="profile-card">
+            <div class="img-wrapper" onclick="openImageModal('https://raw.githubusercontent.com/seoyulk07/W/refs/heads/main/표민서.1.png')">
+                <img src="https://raw.githubusercontent.com/seoyulk07/W/refs/heads/main/표민서.1.png" alt="표민서">
+                <div class="img-overlay-text">클릭하여 이미지 크게 보기</div>
+            </div>
+            <div class="card-info">
+                <h2>표민서</h2>
+                <p>Law Student / 22</p>
+                <button class="view-btn" onclick="openProfile(2)">VIEW PROFILE</button>
+            </div>
+        </div>
+
+        <!-- Profile 3: 송아람 -->
+        <div class="profile-card">
+            <div class="img-wrapper" onclick="openImageModal('https://raw.githubusercontent.com/seoyulk07/W/refs/heads/main/송아람.1.png')">
+                <img src="https://raw.githubusercontent.com/seoyulk07/W/refs/heads/main/송아람.1.png" alt="송아람">
+                <div class="img-overlay-text">클릭하여 이미지 크게 보기</div>
+            </div>
+            <div class="card-info">
+                <h2>송아람</h2>
+                <p>Vet Technician / 20s</p>
+                <button class="view-btn" onclick="openProfile(3)">VIEW PROFILE</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Profile Details Modal -->
+    <div class="modal-overlay" id="profileModal" onclick="closeProfile(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeProfile()">&times;</button>
+            
+            <!-- 내용이 JavaScript에 의해 동적으로 변경됨 -->
+            <div id="modalData"></div>
+
+        </div>
+    </div>
+
+    <!-- Full Image Viewer Modal -->
+    <div class="img-modal-overlay" id="imageModal" onclick="closeImageModal(event)">
+        <button class="img-close-btn" onclick="closeImageModal()">&times;</button>
+        <img class="img-modal-content" id="fullImage" src="" alt="Full View" onclick="event.stopPropagation()">
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // --- 1. BGM 컨트롤 ---
+        const bgm = document.getElementById('bgm');
+        const bgmBtn = document.getElementById('bgmBtn');
+        let isPlaying = false;
+
+        function toggleBGM() {
+            if (isPlaying) {
+                bgm.pause();
+                bgmBtn.innerText = 'BGM : OFF';
+                bgmBtn.style.background = 'transparent';
+                bgmBtn.style.color = 'var(--black)';
+            } else {
+                bgm.play().then(() => {
+                    bgmBtn.innerText = 'BGM : ON';
+                    bgmBtn.style.background = 'var(--black)';
+                    bgmBtn.style.color = 'var(--white)';
+                }).catch(err => {
+                    console.log("자동 재생이 차단되었거나 경로 문제 발생:", err);
+                    alert("음악을 재생할 수 없습니다.");
+                });
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // --- 2. 프로필 데이터 (요약 및 가독성 최적화) ---
+        const profiles = {
+            1: {
+                name: "임지영 (Lim Ji-young)",
+                subtitle: "프리랜서 플라워 디자이너",
+                details: `
+                    <li><strong>Age</strong> 39세</li>
+                    <li><strong>Status</strong> 재혼 예정 (약혼 상태)</li>
+                    <li><strong>Keyword</strong> 온화함, 헌신적, 불안정</li>
+                `,
+                note: "[담당 매니저 코멘트] 누구에게나 다정하고 헌신적인 성품을 지닌 회원입니다. 과거의 상처로 인해 사랑받는 것에 대한 근본적인 불안을 안고 있습니다. 재혼을 앞두고 있으나, 오랜 시간 가족처럼 함께해 온 '특정 인물(ⓤ)'과의 관계가 단절될까 봐 깊은 내적 갈등과 두려움을 겪고 있습니다. 물리적 거리가 가까워지면 시선을 피하는 등 감정적 동요가 관찰됩니다.",
+                quoteClass: "quote-1",
+                quote: "\"있잖아... 네가 어른이 되었다고 해서, 우리가 남이 되는 건... 아니지...?\""
+            },
+            2: {
+                name: "표민서 (Pyo Min-seo)",
+                subtitle: "명문대 법학과 3학년 / 학생회 부회장",
+                details: `
+                    <li><strong>Age</strong> 22세</li>
+                    <li><strong>Status</strong> 대학 선배와 약혼 (졸업 후 결혼 예정)</li>
+                    <li><strong>Keyword</strong> 논리적, 완벽주의, 서늘함</li>
+                `,
+                note: "[담당 매니저 코멘트] 감정을 낭비로 여기며 논리와 효율을 최우선으로 하는 차가운 엘리트 회원입니다. 어린 시절 부모의 이혼으로 '감정적 의존은 버림받는다'는 무의식적 공포를 가졌습니다. 현재 결혼이 예정되어 있으나, 혈연관계가 없는 '가족(ⓤ)'의 존재에 극도로 예민하게 반응합니다. 그 앞에서는 평소의 통제력을 잃고 묘한 소유욕과 짜증을 섞어 표출합니다.",
+                quoteClass: "quote-2",
+                quote: "\"귀찮게 좀 굴지 마. ...근데, 지금 누구 만나러 가는데.\""
+            },
+            3: {
+                name: "송아람 (Song A-ram)",
+                subtitle: "동물병원 보조 간호사",
+                details: `
+                    <li><strong>Age</strong> 20대 (동갑)</li>
+                    <li><strong>Status</strong> 직장 상사(수의사)와 약혼 상태</li>
+                    <li><strong>Keyword</strong> 순수함, 스킨십, 혼란</li>
+                `,
+                note: "[담당 매니저 코멘트] 밝고 사랑스러운 에너지로 주변을 물들이는 순수한 회원입니다. 변화를 본능적으로 두려워하는 경향이 있습니다. 평생을 남매처럼 자라온 '소꿉친구(ⓤ)'에게 신체적·심리적 경계심이 전혀 없었으나, 결혼이라는 큰 변화를 앞두고 자신의 감정이 단순한 우정인지 사랑인지 심각한 혼란을 겪고 있습니다.",
+                quoteClass: "quote-3",
+                quote: "\"헤헤, 역시 네 어깨가 제일 편해. 아... 방금 한 말은 약혼자 분한테 비밀이야!\""
+            }
+        };
+
+        // --- 3. 프로필 모달 제어 ---
+        const profileModal = document.getElementById('profileModal');
+        const modalData = document.getElementById('modalData');
+
+        function openProfile(id) {
+            const data = profiles[id];
+            modalData.innerHTML = `
+                <div class="profile-header">
+                    <h3>${data.name}</h3>
+                    <span>${data.subtitle}</span>
+                </div>
+                <div class="profile-body">
+                    <ul>
+                        ${data.details}
+                    </ul>
+                    <div class="agency-note">
+                        ${data.note}
+                    </div>
+                </div>
+                <div class="quote-box">
+                    <p class="${data.quoteClass}">${data.quote}</p>
+                </div>
+            `;
+            profileModal.style.display = 'flex';
+        }
+
+        function closeProfile(e) {
+            if (!e || e.target === profileModal || e.target.className === 'close-btn') {
+                profileModal.style.display = 'none';
+            }
+        }
+
+        // --- 4. 이미지 뷰어 모달 제어 ---
+        const imageModal = document.getElementById('imageModal');
+        const fullImage = document.getElementById('fullImage');
+
+        function openImageModal(src) {
+            fullImage.src = src;
+            imageModal.style.display = 'flex';
+        }
+
+        function closeImageModal(e) {
+            if (!e || e.target === imageModal || e.target.className === 'img-close-btn') {
+                imageModal.style.display = 'none';
+                fullImage.src = '';
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
